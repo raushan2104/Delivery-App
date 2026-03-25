@@ -1,36 +1,87 @@
-This is a [Next.js](https://nextjs.org) project bootstrapped with [`create-next-app`](https://nextjs.org/docs/app/api-reference/cli/create-next-app).
+# SpeedyMart
 
-## Getting Started
+SpeedyMart is a grocery delivery web app built with Next.js (App Router) featuring user checkout, admin order management, and a delivery partner dashboard.
 
-First, run the development server:
+## Features
+
+- **User**
+  - Browse groceries, add to cart, place orders (COD / Stripe)
+  - View orders and track delivery
+- **Admin**
+  - Add / manage groceries
+  - Manage orders and broadcast assignments to delivery partners
+- **Delivery partner**
+  - Accept assignments
+  - Mark orders as delivered (no OTP)
+
+## Tech stack
+
+- **Frontend**: Next.js 16, React 19, Tailwind CSS, Motion, Recharts, Leaflet
+- **Backend**: Next.js Route Handlers (API), MongoDB + Mongoose
+- **Auth**: NextAuth (Credentials + Google)
+- **Payments**: Stripe checkout + webhook
+- **Media**: Cloudinary
+- **Realtime (optional)**: Socket.IO client + external socket server
+- **Email (optional)**: Nodemailer (Gmail)
+
+## Getting started
+
+### 1) Install dependencies
+
+```bash
+npm install
+```
+
+### 2) Configure environment variables
+
+Create a `.env.local` at the project root:
+
+```bash
+# Database
+MONGODB_URL="mongodb://127.0.0.1:27017/speedymart"
+
+# NextAuth
+AUTH_SECRET="replace-with-a-strong-secret"
+GOOGLE_CLIENT_ID=""
+GOOGLE_CLIENT_SECRET=""
+
+# Stripe
+STRIPE_SECRET_KEY=""
+STRIPE_WEBHOOK_SECRET=""
+NEXT_BASE_URL="http://localhost:3000"
+
+# Cloudinary
+CLOUDINARY_CLOUD_NAME=""
+CLOUDINARY_API_KEY=""
+CLOUDINARY_API_SECRET=""
+
+# Email (optional: only used if you use the OTP email flow)
+EMAIL=""
+PASS=""
+
+# AI suggestions (optional)
+GEMINI_API_KEY=""
+
+# Realtime sockets (optional)
+# If not set or the server isn't running, the app still works (no realtime updates).
+NEXT_PUBLIC_SOCKET_SERVER="http://localhost:4000"
+```
+
+### 3) Run the app
 
 ```bash
 npm run dev
-# or
-yarn dev
-# or
-pnpm dev
-# or
-bun dev
 ```
 
-Open [http://localhost:3000](http://localhost:3000) with your browser to see the result.
+Open `http://localhost:3000`.
 
-You can start editing the page by modifying `app/page.tsx`. The page auto-updates as you edit the file.
+## Routes overview
 
-This project uses [`next/font`](https://nextjs.org/docs/app/building-your-application/optimizing/fonts) to automatically optimize and load [Geist](https://vercel.com/font), a new font family for Vercel.
+- **User**: `/user/*`
+  - `/user/cart`, `/user/checkout`, `/user/my-orders`, `/user/track-order/[orderId]`
+- **Admin**: `/admin/*`
+  - `/admin/add-grocery`, `/admin/view-grocery`, `/admin/manage-orders`
+- **Delivery partner**: `/delivery/*`
+  - Delivery partner dashboard/components are used under delivery routes (role-protected)
 
-## Learn More
-
-To learn more about Next.js, take a look at the following resources:
-
-- [Next.js Documentation](https://nextjs.org/docs) - learn about Next.js features and API.
-- [Learn Next.js](https://nextjs.org/learn) - an interactive Next.js tutorial.
-
-You can check out [the Next.js GitHub repository](https://github.com/vercel/next.js) - your feedback and contributions are welcome!
-
-## Deploy on Vercel
-
-The easiest way to deploy your Next.js app is to use the [Vercel Platform](https://vercel.com/new?utm_medium=default-template&filter=next.js&utm_source=create-next-app&utm_campaign=create-next-app-readme) from the creators of Next.js.
-
-Check out our [Next.js deployment documentation](https://nextjs.org/docs/app/building-your-application/deploying) for more details.
+Role protection is implemented in `src/proxy.ts` middleware.
